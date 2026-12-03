@@ -1,0 +1,8 @@
+{
+  "name": "studyvidesh.ai",
+  "description": "AI-powered study abroad Masters admissions workspace with 6 customizable Gemini agents, chance scoring, research pathways, application timeline tracking, and SOP/essay studios.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

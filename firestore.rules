@@ -1,0 +1,340 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'aboutMePrompt', 'preferencesPrompt',
+          'profileStructured', 'preferencesStructured', 'agentSystemPrompts',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'aboutMePrompt', 'preferencesPrompt',
+          'profileStructured', 'preferencesStructured', 'agentSystemPrompts',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.aboutMePrompt is string && data.aboutMePrompt.size() <= 25000
+        && data.preferencesPrompt is string && data.preferencesPrompt.size() <= 15000
+        && data.profileStructured is map && data.profileStructured.keys().size() <= 20
+        && data.preferencesStructured is map && data.preferencesStructured.keys().size() <= 20
+        && data.agentSystemPrompts is map && data.agentSystemPrompts.keys().size() <= 12
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShortlistProgram(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'university', 'courseName', 'country', 'tuitionAndCost',
+          'chancesScore', 'chancesTier', 'chancesRationale', 'whyGoodLine1',
+          'whyGoodLine2', 'alumniAndCareers', 'nextSteps', 'status',
+          'deadline', 'sourceAgent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'university', 'courseName', 'country', 'tuitionAndCost',
+          'chancesScore', 'chancesTier', 'chancesRationale', 'whyGoodLine1',
+          'whyGoodLine2', 'alumniAndCareers', 'nextSteps', 'status',
+          'deadline', 'sourceAgent', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.university is string && data.university.size() >= 1 && data.university.size() <= 400
+        && data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 480
+        && data.country is string && data.country.size() >= 1 && data.country.size() <= 160
+        && data.tuitionAndCost is string && data.tuitionAndCost.size() <= 800
+        && data.chancesScore is number && data.chancesScore >= 0 && data.chancesScore <= 100
+        && data.chancesTier in ['Reach', 'Target', 'Safe']
+        && data.chancesRationale is string && data.chancesRationale.size() <= 4000
+        && data.whyGoodLine1 is string && data.whyGoodLine1.size() <= 800
+        && data.whyGoodLine2 is string && data.whyGoodLine2.size() <= 800
+        && data.alumniAndCareers is string && data.alumniAndCareers.size() <= 1200
+        && data.nextSteps is list && data.nextSteps.size() <= 10
+        && (data.nextSteps.size() == 0 || data.nextSteps[0] is string)
+        && data.status in ['Researching', 'Shortlisted', 'In Progress', 'Submitted', 'Admitted', 'Rejected']
+        && data.deadline is string && data.deadline.size() <= 160
+        && data.sourceAgent in ['shortlister', 'evaluator', 'research', 'manual']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchPathway(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'pathwayType', 'institutionOrRegion',
+          'stipendAndFunding', 'exposureAndFit', 'howToQualify',
+          'saved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'pathwayType', 'institutionOrRegion',
+          'stipendAndFunding', 'exposureAndFit', 'howToQualify',
+          'saved', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 440
+        && data.pathwayType in ['Adjacent Field', 'Funded Research Program']
+        && data.institutionOrRegion is string && data.institutionOrRegion.size() <= 400
+        && data.stipendAndFunding is string && data.stipendAndFunding.size() <= 800
+        && data.exposureAndFit is string && data.exposureAndFit.size() <= 3000
+        && data.howToQualify is string && data.howToQualify.size() <= 2400
+        && data.saved is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineTask(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'category', 'programName', 'dueDate',
+          'priority', 'completed', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'category', 'programName', 'dueDate',
+          'priority', 'completed', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 480
+        && data.category in ['Documents', 'Exams', 'Applications', 'Essays', 'Scholarships', 'Visa & Prep', 'Profile Building']
+        && data.programName is string && data.programName.size() <= 400
+        && data.dueDate is string && data.dueDate.size() <= 120
+        && data.priority in ['High', 'Medium', 'Low']
+        && data.completed is bool
+        && data.notes is string && data.notes.size() <= 4000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApplicationDocument(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'docType', 'targetProgram', 'targetUniversity',
+          'content', 'notes', 'wordCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'docType', 'targetProgram', 'targetUniversity',
+          'content', 'notes', 'wordCount', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 480
+        && data.docType in ['SOP', 'LOR_Academic', 'LOR_Industry', 'Personal_Statement', 'Program_Essay', 'Scholarship_Essay']
+        && data.targetProgram is string && data.targetProgram.size() <= 480
+        && data.targetUniversity is string && data.targetUniversity.size() <= 400
+        && data.content is string && data.content.size() <= 80000
+        && data.notes is string && data.notes.size() <= 8000
+        && data.wordCount is number && data.wordCount >= 0 && data.wordCount <= 20000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAgentChat(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'agentId', 'title', 'lastMessagePreview',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'agentId', 'title', 'lastMessagePreview',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.agentId in ['shortlister', 'research', 'roadmap', 'evaluator', 'essay', 'sop_lor']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 400
+        && data.lastMessagePreview is string && data.lastMessagePreview.size() <= 600
+        && data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId, chatId) {
+      return data.keys().hasAll(['ownerId', 'chatId', 'role', 'content', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'chatId', 'role', 'content', 'createdAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.chatId is string && data.chatId == chatId
+        && data.role in ['user', 'model']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 100000
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['aboutMePrompt', 'profileStructured', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['preferencesPrompt', 'preferencesStructured', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['agentSystemPrompts', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /shortlist/{programId} {
+        allow get: if isValidId(userId) && isValidId(programId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(programId)
+          && isOwner(userId)
+          && isValidShortlistProgram(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(programId)
+          && isOwner(userId)
+          && isValidShortlistProgram(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['deadline', 'nextSteps', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'university', 'courseName', 'country', 'tuitionAndCost',
+              'chancesScore', 'chancesTier', 'chancesRationale', 'whyGoodLine1',
+              'whyGoodLine2', 'alumniAndCareers', 'nextSteps', 'status',
+              'deadline', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(programId) && isOwner(userId);
+      }
+
+      match /pathways/{pathwayId} {
+        allow get: if isValidId(userId) && isValidId(pathwayId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(pathwayId)
+          && isOwner(userId)
+          && isValidResearchPathway(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(pathwayId)
+          && isOwner(userId)
+          && isValidResearchPathway(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['saved', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'pathwayType', 'institutionOrRegion',
+              'stipendAndFunding', 'exposureAndFit', 'howToQualify', 'saved', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(pathwayId) && isOwner(userId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTimelineTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(taskId)
+          && isOwner(userId)
+          && isValidTimelineTask(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'category', 'programName', 'dueDate', 'priority',
+              'completed', 'notes', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(taskId) && isOwner(userId);
+      }
+
+      match /documents/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(docId)
+          && isOwner(userId)
+          && isValidApplicationDocument(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(docId)
+          && isOwner(userId)
+          && isValidApplicationDocument(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['content', 'wordCount', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'docType', 'targetProgram', 'targetUniversity',
+              'content', 'notes', 'wordCount', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      }
+
+      match /chats/{chatId} {
+        allow get: if isValidId(userId) && isValidId(chatId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(chatId)
+          && isOwner(userId)
+          && isValidAgentChat(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(chatId)
+          && isOwner(userId)
+          && isValidAgentChat(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().agentId == existing().agentId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'messageCount', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessagePreview', 'messageCount', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && isValidId(chatId) && isOwner(userId);
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(chatId) && isValidId(messageId) && isOwner(userId);
+          allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(chatId) && isValidId(messageId)
+            && isOwner(userId)
+            && isValidChatMessage(incoming(), userId, chatId)
+            && incoming().createdAt == request.time
+            && get(/databases/$(database)/documents/users/$(userId)/chats/$(chatId)).data.ownerId == request.auth.uid;
+          allow update: if false;
+          allow delete: if isValidId(userId) && isValidId(chatId) && isValidId(messageId) && isOwner(userId);
+        }
+      }
+    }
+  }
+}

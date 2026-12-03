@@ -1,0 +1,452 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Applicant profile, system prompts, and agent prompt overrides for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Applicant display name.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Applicant email address.",
+          "maxLength": 254
+        },
+        "aboutMePrompt": {
+          "type": "string",
+          "description": "System prompt 1: strictly user-provided academic and personal background.",
+          "maxLength": 25000
+        },
+        "preferencesPrompt": {
+          "type": "string",
+          "description": "System prompt 2: target countries, budget, scholarships, and career preferences.",
+          "maxLength": 15000
+        },
+        "profileStructured": {
+          "type": "object",
+          "description": "Structured fields supporting the About Me prompt."
+        },
+        "preferencesStructured": {
+          "type": "object",
+          "description": "Structured fields supporting the Preferences prompt."
+        },
+        "agentSystemPrompts": {
+          "type": "object",
+          "description": "Custom system prompt overrides keyed by agentId."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "aboutMePrompt",
+        "preferencesPrompt",
+        "profileStructured",
+        "preferencesStructured",
+        "agentSystemPrompts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShortlistedProgram": {
+      "title": "ShortlistedProgram",
+      "description": "A shortlisted or evaluated European Masters program with admission chances, tuition, alumni outcomes, and next steps.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "university": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "courseName": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "tuitionAndCost": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "chancesScore": {
+          "type": "number"
+        },
+        "chancesTier": {
+          "type": "string",
+          "enum": ["Reach", "Target", "Safe"]
+        },
+        "chancesRationale": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "whyGoodLine1": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "whyGoodLine2": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "alumniAndCareers": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "nextSteps": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Researching", "Shortlisted", "In Progress", "Submitted", "Admitted", "Rejected"]
+        },
+        "deadline": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sourceAgent": {
+          "type": "string",
+          "enum": ["shortlister", "evaluator", "research", "manual"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "university",
+        "courseName",
+        "country",
+        "tuitionAndCost",
+        "chancesScore",
+        "chancesTier",
+        "chancesRationale",
+        "whyGoodLine1",
+        "whyGoodLine2",
+        "alumniAndCareers",
+        "nextSteps",
+        "status",
+        "deadline",
+        "sourceAgent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResearchPathway": {
+      "title": "ResearchPathway",
+      "description": "Adjacent fields and funded research programs with stipends recommended for the applicant.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 440
+        },
+        "pathwayType": {
+          "type": "string",
+          "enum": ["Adjacent Field", "Funded Research Program"]
+        },
+        "institutionOrRegion": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "stipendAndFunding": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "exposureAndFit": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "howToQualify": {
+          "type": "string",
+          "maxLength": 2400
+        },
+        "saved": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "pathwayType",
+        "institutionOrRegion",
+        "stipendAndFunding",
+        "exposureAndFit",
+        "howToQualify",
+        "saved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimelineTask": {
+      "title": "TimelineTask",
+      "description": "Application roadmap milestone or profile-building task.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Documents", "Exams", "Applications", "Essays", "Scholarships", "Visa & Prep", "Profile Building"]
+        },
+        "programName": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"]
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "programName",
+        "dueDate",
+        "priority",
+        "completed",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApplicationDocument": {
+      "title": "ApplicationDocument",
+      "description": "Drafted SOP, LOR, Personal Statement, or Program Essay saved by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "docType": {
+          "type": "string",
+          "enum": ["SOP", "LOR_Academic", "LOR_Industry", "Personal_Statement", "Program_Essay", "Scholarship_Essay"]
+        },
+        "targetProgram": {
+          "type": "string",
+          "maxLength": 480
+        },
+        "targetUniversity": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "wordCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "docType",
+        "targetProgram",
+        "targetUniversity",
+        "content",
+        "notes",
+        "wordCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentChat": {
+      "title": "AgentChat",
+      "description": "Metadata for a saved conversation thread with a specific Gemini agent.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "enum": ["shortlister", "research", "roadmap", "evaluator", "essay", "sop_lor"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "agentId",
+        "title",
+        "lastMessagePreview",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual message inside a saved agent chat thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "chatId",
+        "role",
+        "content",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user workspace profile, system prompts, and agent overrides."
+    },
+    "/users/{userId}/shortlist/{programId}": {
+      "schema": { "$ref": "#/entities/ShortlistedProgram" },
+      "description": "User's shortlisted and evaluated European Masters programs."
+    },
+    "/users/{userId}/pathways/{pathwayId}": {
+      "schema": { "$ref": "#/entities/ResearchPathway" },
+      "description": "User's saved adjacent fields and funded research pathways."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TimelineTask" },
+      "description": "User's application timeline milestones and profile-building tasks."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/ApplicationDocument" },
+      "description": "User's saved SOPs, LORs, Personal Statements, and Program Essays."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/AgentChat" },
+      "description": "User's saved conversation threads per Gemini agent."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside an agent conversation thread."
+    }
+  }
+}
